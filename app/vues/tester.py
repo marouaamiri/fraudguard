@@ -6,7 +6,7 @@ Les champs sont ceux du contrat Avro contracts/transaction.avsc.
 import html
 import time
 import uuid
-from datetime import datetime
+from datetime import UTC, datetime
 
 import streamlit as st
 
@@ -15,8 +15,12 @@ from app.client import ApiError
 
 session.exiger("testeur")
 api = session.api()
-design.entete("flask", "Tester un paiement", "Le paiement part vers l'API comme s'il venait de Kafka. "
-              "Au-dessus du seuil, une alerte est créée.", "ciel")
+# POST /score ne publie pas dans Kafka : sur la vraie plateforme, seul le flux « decisions » crée des alertes (M4-04)
+design.entete("flask", "Tester un paiement",
+              "Mode démo : une règle simple note le paiement. Au-dessus du seuil, une alerte est créée."
+              if session.config().demo else
+              "Le paiement est noté par le même modèle que le flux réel. C'est un test : il ne crée pas d'alerte.",
+              "ciel")
 
 formulaire, resultat = st.columns([1, 1], gap="medium")
 
@@ -41,11 +45,11 @@ with resultat:
         st.stop()
 
     if envoyer:
-        maintenant = datetime.now(ui.PARIS)
+        # Heure saisie = heure locale du porteur, envoyée telle quelle (docs/donnees.md § 5) : pas de conversion
+        moment = datetime.combine(datetime.now(ui.PARIS).date(), quand.replace(second=0, microsecond=0), tzinfo=UTC)
         transaction = {
             "transaction_id": uuid.uuid4().hex, "card_id": card_id.strip(),
-            "event_time": int(maintenant.replace(hour=quand.hour, minute=quand.minute, second=0,
-                                                 microsecond=0).timestamp() * 1000),
+            "event_time": int(moment.timestamp() * 1000),
             "amount": float(montant), "category": categorie, "merchant": commercant,
             "merch_lat": 48.62, "merch_long": 2.44, "distance_km": float(distance), "city_pop": int(city_pop),
             "schema_version": 1,
