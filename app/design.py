@@ -301,12 +301,21 @@ def raisons(liste: list[dict]) -> str:
     return lignes
 
 
+def nombre(x: float) -> str:
+    """Score ou seuil : 2 décimales, 3 sous 0,1 (les seuils choisis par le coût peuvent valoir 0,004)."""
+    return f"{x:.2f}" if x >= 0.1 or x == 0 else f"{x:.3f}"
+
+
 def jauge(score: float, seuil_3ds: float, seuil_refus: float) -> str:
-    pos = min(max(score, 0.0), 1.0) * 100
+    # Les repères de la légende sont à 0, 1/3, 2/3 et 1 : le curseur se place entre les bons repères
+    bornes = (0.0, seuil_3ds, seuil_refus, 1.0)
+    s = min(max(score, 0.0), 1.0)
+    i = 0 if s < seuil_3ds else 1 if s < seuil_refus else 2
+    pos = (i + (s - bornes[i]) / ((bornes[i + 1] - bornes[i]) or 1)) / 3 * 100
     return (
         f'<div class="fg-jauge"><span style="left:{pos:.0f}%"></span></div>'
-        f'<div class="fg-jauge-legende"><span>0 · accepté</span><span>3DS dès {seuil_3ds:.2f}</span>'
-        f'<span>refus dès {seuil_refus:.2f}</span><span>1</span></div>'
+        f'<div class="fg-jauge-legende"><span>0 · accepté</span><span>3DS dès {nombre(seuil_3ds)}</span>'
+        f'<span>refus dès {nombre(seuil_refus)}</span><span>1</span></div>'
     )
 
 

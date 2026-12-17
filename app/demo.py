@@ -49,6 +49,19 @@ def _niveau(role: str) -> int:
     return ROLE_LEVELS.get(role, 0)
 
 
+# Seuils choisis par le coût avec le vrai modèle (M5-05)
+SEUIL_3DS, SEUIL_REFUS = 0.004, 0.13
+
+
+def _echelle_modele(note: float) -> float:
+    """Ramène la note de la règle (0.50 = 3DS, 0.85 = refus) à l'échelle des seuils du modèle, dans le même ordre."""
+    if note <= 0.50:
+        return round(note / 0.50 * SEUIL_3DS, 4)
+    if note <= 0.85:
+        return round(SEUIL_3DS * (SEUIL_REFUS / SEUIL_3DS) ** ((note - 0.50) / 0.35), 4)
+    return round(SEUIL_REFUS * (0.99 / SEUIL_REFUS) ** ((note - 0.85) / 0.14), 4)
+
+
 class DemoApi:
     """Même interface que `app.client.ApiClient`, pour un rôle donné."""
 
@@ -56,7 +69,7 @@ class DemoApi:
         self.role = role
         self.utilisateur = utilisateur or role
         self._rnd = random.Random(graine)
-        self._seuils = {"seuil_3ds": 0.50, "seuil_refus": 0.85,
+        self._seuils = {"seuil_3ds": SEUIL_3DS, "seuil_refus": SEUIL_REFUS,
                         "maj_le": _iso(_maintenant() - timedelta(days=2)), "maj_par": "superviseur"}
         self._audit: list[dict] = []
         self._demandes_rgpd = 0  # table rgpd_demandes de M1
@@ -141,7 +154,7 @@ class DemoApi:
              "libelle": "Achat en ligne" if tx["category"].endswith("_net") else "Achat en magasin"},
         ]
         raisons = sorted(candidats, key=lambda x: x["impact"], reverse=True)[:3]
-        score = round(min(0.03 + sum(c["impact"] for c in candidats), 0.99), 2)
+        score = _echelle_modele(round(min(0.03 + sum(c["impact"] for c in candidats), 0.99), 2))
         if carte is None:  # comme l'API (api/decision.py) : la 3e raison devient « carte_sans_historique »
             raisons = raisons[:2] + [{"feature": "carte_sans_historique", "impact": 0.0,
                                       "libelle": "Carte inconnue : pas d'historique"}]
