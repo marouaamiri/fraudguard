@@ -108,6 +108,6 @@ if historique:
         "Alerte": t["alert_id"] or "",
     } for t in historique]).style.map(design.style_cellule, subset=["Décision"]),
         hide_index=True, use_container_width=True,
-        column_config={"Score": st.column_config.ProgressColumn("Score", min_value=0, max_value=1, format="%.2f")})
+        column_config={"Score": st.column_config.ProgressColumn("Score", min_value=0, max_value=1, format="%.3f")})
 else:
     design.vide("credit-card", "Aucun paiement.")

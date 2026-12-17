@@ -79,7 +79,7 @@ with resultat:
             + design.jauge(r["score"], r["seuils"]["seuil_3ds"], r["seuils"]["seuil_refus"])
         )
         design.grille(
-            design.kpi("bullseye-arrow", "Score", f"{r['score']:.2f}", teinte=teinte),
+            design.kpi("bullseye-arrow", "Score", design.nombre(r["score"]), teinte=teinte),
             design.kpi("bolt", "Réponse API", f"{r['latence_ms']} ms", f"aller-retour {aller_retour_ms:.0f} ms", "menthe"),
         )
         st.html(f'<div class="fg-titre-carte">{design.icone("sparkles")}Pourquoi ?</div>' + design.raisons(r["raisons"])

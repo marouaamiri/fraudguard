@@ -43,7 +43,7 @@ st.caption(f"{len(alertes)} alerte(s) · cliquez sur une ligne pour l'ouvrir")
 choix = st.dataframe(
     tableau.style.map(design.style_cellule, subset=["Décision", "Statut"]),
     hide_index=True, use_container_width=True, on_select="rerun", selection_mode="single-row", height=320,
-    column_config={"Score": st.column_config.ProgressColumn("Score", min_value=0, max_value=1, format="%.2f")},
+    column_config={"Score": st.column_config.ProgressColumn("Score", min_value=0, max_value=1, format="%.3f")},
 )
 lignes = choix.selection.rows
 if not lignes:
@@ -68,7 +68,7 @@ with gauche, st.container(key="carte_alerte"):
         f'{html.escape(ui.date_ms(a["event_time"]))}</div>'
         + design.jauge(a["score"], a["seuils"]["seuil_3ds"], a["seuils"]["seuil_refus"])
         + f'<div class="fg-titre-carte" style="margin-top:1.3rem">{design.icone("sparkles")}'
-        f'Pourquoi un score de {a["score"]:.2f} ?</div>'
+        f'Pourquoi un score de {design.nombre(a["score"])} ?</div>'
         + design.raisons(a["raisons"])
         + f'<div class="fg-doux" style="margin-top:.8rem">Modèle {html.escape(a["model_version"])}</div>'
     )
